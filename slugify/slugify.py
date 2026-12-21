@@ -9,7 +9,8 @@ from typing import Literal
 
 from ._legacy import slugify as _legacy_slugify, truncate_smartly
 
-__all__ = ['slugify', 'truncate_smartly', 'Backend', 'ReplacementStage', 'Algorithm']
+smart_truncate = truncate_smartly
+__all__ = ['slugify', 'truncate_smartly', 'smart_truncate', 'Backend', 'ReplacementStage', 'Algorithm']
 
 
 CHAR_ENTITY_PATTERN = re.compile(r'&(%s);' % '|'.join(name2codepoint))
