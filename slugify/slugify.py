@@ -209,7 +209,11 @@ def _modern_slugify(
         text = text.lower()
     text = QUOTE_PATTERN.sub('', text)
     text = NUMBERS_PATTERN.sub('', text)
-    if regex_pattern:
+    # Issue #219: re.compile('') is truthy, but its source is empty; an empty
+    # pattern matches at every position and shatters the text. Use the default
+    # filter instead, exactly like None or ''.
+    if regex_pattern and not (
+            isinstance(regex_pattern, re.Pattern) and regex_pattern.pattern == ''):
         text = re.sub(regex_pattern, DEFAULT_SEPARATOR, text)
     elif allow_unicode:
         text = _replace_disallowed_unicode(text)
