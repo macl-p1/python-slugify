@@ -10,3 +10,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -e . pytest
       - run: python -m pytest -q
+      - name: Check release notes
+        run: test -f RELEASE_NOTES.md || (echo 'RELEASE_NOTES.md is missing' && exit 1)
