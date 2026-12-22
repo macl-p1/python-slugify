@@ -4,7 +4,13 @@ from __future__ import annotations
 def add_uppercase_char(char_list: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """ Given a replacement char list, this adds uppercase chars to the list """
 
-    for item in char_list:
+    # First pass: validate all items (will raise ValueError on malformed tuples)
+    # before any mutation occurs
+    for item in list(char_list):
+        char, xlate = item  # This will raise ValueError if item is not a 2-tuple
+
+    # Second pass: process valid items
+    for item in list(char_list):
         char, xlate = item
         upper_dict = char.upper(), xlate.capitalize()
         if upper_dict not in char_list and char != upper_dict[0]:
