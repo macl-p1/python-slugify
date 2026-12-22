@@ -121,24 +121,17 @@ def _modern_truncate(text: str, max_length: int, word_boundary: bool, separator:
     if word_boundary:
         words: list[str] = []
         length = 0
-        previous_index = 0
-        first_word = True
-        for index, word in enumerate(tokens):
+        for word in tokens:
             if not word:
                 continue
-            # Keep the full delimiter run attached to each retained word.
-            # Skipping an oversized first word must not add a leading delimiter.
-            delimiter = separator * (index - previous_index) if words or first_word else ''
-            previous_index = index
-            first_word = False
-            next_length = length + len(delimiter) + len(word)
+            next_length = length + len(word) + (len(separator) if words else 0)
             if next_length <= max_length:
-                words.append(delimiter + word)
+                words.append(word)
                 length = next_length
             elif save_order:
                 break
         if words:
-            return ''.join(words)
+            return separator.join(words)
     # A hard cut may shorten a word but must not emit a partial/trailing delimiter.
     parts: list[str] = []
     length = 0
