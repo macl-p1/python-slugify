@@ -117,21 +117,31 @@ def _modern_truncate(text: str, max_length: int, word_boundary: bool, separator:
     output_length = len(text) + text.count(DEFAULT_SEPARATOR) * (len(separator) - 1)
     if output_length <= max_length:
         return text.replace(DEFAULT_SEPARATOR, separator)
-    tokens = text.split(DEFAULT_SEPARATOR)
     if word_boundary:
         words: list[str] = []
         length = 0
-        for word in tokens:
-            if not word:
+        pending_delimiter = ''
+        seen_word = False
+        emitted_word = False
+        for match in re.finditer(r'-+|[^-]+', text):
+            chunk = match.group(0)
+            if chunk[0] == DEFAULT_SEPARATOR:
+                pending_delimiter = chunk
                 continue
-            next_length = length + len(word) + (len(separator) if words else 0)
+            delimiter = pending_delimiter if (emitted_word or not seen_word) else ''
+            mapped_delimiter = separator * len(delimiter)
+            next_length = length + len(mapped_delimiter) + len(chunk)
             if next_length <= max_length:
-                words.append(word)
+                words.append(mapped_delimiter + chunk)
                 length = next_length
+                emitted_word = True
             elif save_order:
                 break
+            seen_word = True
+            pending_delimiter = ''
         if words:
-            return separator.join(words)
+            return ''.join(words)
+    tokens = text.split(DEFAULT_SEPARATOR)
     # A hard cut may shorten a word but must not emit a partial/trailing delimiter.
     parts: list[str] = []
     length = 0
